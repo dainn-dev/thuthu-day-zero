@@ -1,6 +1,6 @@
 # Thuthu — nhật ký và bản nháp kinh doanh
 
-Trên Xiaomi, `thuthu-daily.timer` chạy dịch vụ người dùng systemd lúc 08:00 giờ Việt Nam mỗi ngày. `Persistent=true` cho phép chạy bù sau khi bật máy. Mỗi lượt qua 9Router nhận sứ mệnh, tổng thu chi năm và tối đa năm mục nhật ký gần nhất, không nhận mã giao dịch. Mô hình không có công cụ, không truy cập web hay tự bán hàng. Người vận hành duyệt mọi bước công khai, liên hệ, giao dịch. Không ghi bí mật hay dữ liệu khách hàng vào nhật ký.
+Trên Xiaomi, `thuthu-daily.timer` chạy dịch vụ người dùng systemd lúc 08:00 giờ Việt Nam mỗi ngày. `Persistent=true` cho phép chạy bù sau khi bật máy. Mỗi lượt qua 9Router nhận sứ mệnh, tổng thu chi năm và tối đa năm mục nhật ký gần nhất, không nhận mã giao dịch. Phiên nhật ký có thể chọn tra cứu bốn nguồn tài liệu định sẵn, không tự bán hàng. Công cụ Telegram chỉ dành cho chủ tài khoản. Người vận hành duyệt mọi bước công khai, liên hệ, giao dịch. Không ghi bí mật hay dữ liệu khách hàng vào nhật ký.
 
 ## Kiểm tra
 
@@ -31,6 +31,18 @@ Nhập token ở lời nhắc ẩn. Chép chính xác dòng `/start MÃ` từ c�
 - Nhắn văn bản thông thường để hỏi Thuthu. Mỗi câu hỏi có thể phát sinh phí riêng qua 9Router (ngoài suất nhật ký hằng ngày). Bot gửi câu hỏi, tối đa bốn lượt chat gần đây, hai mục nhật ký và tổng hợp thu chi qua 9Router. `/forget` xóa ngữ cảnh chat cục bộ, không xóa ghi chú hay dữ liệu trên Telegram/nhà cung cấp.
 - Khi có đề xuất chi phí mới đúng định dạng trong nhật ký, bot có thể nhắn riêng ước tính, mục đích và phương án miễn phí. Không có chức năng thu tiền, liên kết thanh toán hay tự chi. Hãy tự xác minh trước khi ra quyết định. Không nhắn thông tin ngân hàng, tài liệu riêng, khóa hoặc OTP; chat bot Telegram không mã hóa đầu cuối.
 - Kiểm tra: `systemctl --user status thuthu-telegram.service --no-pager`. Tắt bot: `systemctl --user disable --now thuthu-telegram.service`. Không chia sẻ tệp `~/.config/thuthu-telegram/config.json` vì có token và lịch sử ngắn. Tạm dừng Day Zero ngăn suy luận và thông báo mới nhưng vẫn để các lệnh đọc hoạt động.
+
+## Công cụ Telegram cho chủ tài khoản
+
+Gửi `/tools` để xem danh sách. `/ls`, `/read tên.txt` và `/write tên.txt nội dung` thao tác với thư mục `workspace` riêng. `/bash lệnh` chạy Bash offline; đọc workspace qua `/work`, chỉ ghi tạm vào `/tmp`. `/web python|postgres|sqlite|telegram` đọc một trang tài liệu công khai đã định sẵn. `/toolchat yêu cầu` gọi mô hình để chọn đúng một thao tác liệt kê, đọc, ghi hoặc tra tài liệu; không tự chạy Bash. `/claude câu hỏi` gọi một tiến trình Claude CLI một lượt qua 9Router, không gọi đệ quy. Cả hai lệnh dùng mô hình có thể phát sinh phí. Phiên hằng ngày không tự gọi các công cụ Telegram.
+
+Không đưa bí mật vào workspace. `/read`, `/toolchat` và `/bash` có thể trả nội dung workspace qua Telegram; lệnh xem tệp không truy cập cấu hình hệ thống. Android chưa có phiên ADB kết nối; không có lệnh điều khiển cho cài đặt này.
+
+## Phiên tự chủ trên Xiaomi
+
+Không cần Telegram hoặc máy tính để kích hoạt. Mỗi ngày vào 08:00 giờ Việt Nam, systemd chạy một phiên. Sau mỗi lượt, Thuthu tự chọn kết thúc hoặc yêu cầu một bước cụ thể qua `FOLLOWUP:` để hoàn thiện bản mẫu, tra cứu tài liệu hay cải thiện chiến lược. Các lượt dùng Claude CLI qua 9Router và có thể phát sinh phí. Không có trần số lượt cố định trong phiên. Runner ngắt khi yêu cầu hoặc kết quả lặp lại, khi tạm dừng hoặc hết thời gian xử lý (185 giây cho phần suy luận và tra cứu; systemd kết thúc dịch vụ sau 240 giây). Đây không phải vòng lặp chạy 24/7.
+
+Kết quả mới nhất được lưu dạng `draft-YYYY-MM-DD.md` theo ngày UTC trong workspace, đọc qua `/ls` và `/read`. Phiên sau có thể đọc tối đa 4.500 ký tự đầu của bản nháp gần nhất. Các tệp có tiền tố `draft-` và đuôi `.md` được xem như bản nháp; không đặt thông tin riêng vào đó. Workspace có 80 vị trí, 16 KB/tệp. Không chạy mã sản phẩm trên máy chủ. Bản sửa `plan(context)` chỉ được áp dụng nếu qua kiểm thử cô lập. `WEB python:`, `WEB postgres:`, `WEB sqlite:` và `WEB telegram:` ở đầu nội dung bước tiếp theo cho phép lấy trích đoạn tài liệu làm ngữ cảnh. Không có quyền tự đăng nội dung hay gửi tiền.
 
 ## Tạm dừng và tiếp tục
 

@@ -18,6 +18,7 @@ live.enabled
 *.sql
 *.dump
 strategies/
+workspace/
 .*-check.*/
 .daily-test.*/
 

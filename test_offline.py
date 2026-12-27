@@ -23,7 +23,10 @@ class OfflineTest(unittest.TestCase):
         overrides = patch.multiple(dz, ROOT=root, DIAL=root / 'live.enabled', CLAUDE=cli)
         overrides.start()
         self.addCleanup(overrides.stop)
-        self.assertEqual(dz.CLAUDE, cli)
+        workspace = patch.object(dz.workbench, 'ROOT', root / 'workspace')
+        workspace.start()
+        self.addCleanup(workspace.stop)
+        self.assertEqual(dz.CLAUDE, cli)  # No production tools are used in tests.
         self.cli = cli
         self.write_stub('print(json.dumps({"subtype":"success", "result":"Mầm cây"}))')
         dz.DIAL.touch()
@@ -78,6 +81,29 @@ print(json.dumps({'subtype':'success','result':'private draft'}))''')
             dz.run(True, automatic=True)
             dz.run(True, automatic=True)
         self.assertEqual(len(dz.journal()), 1)
+
+    def test_model_decides_when_to_stop(self):
+        answers = ['FOLLOWUP: WEB python: develop\nIdea', 'FOLLOWUP: refine\nPrototype',
+                   'FOLLOWUP: edit\nVersion two', 'Final sample']
+        with patch.object(dz, 'verify_router'), patch.object(dz, 'invoke', side_effect=answers) as model, \
+                patch.object(dz.workbench, 'web', return_value='documentation example') as web:
+            dz.run(True, automatic=True)
+            web.assert_called_once_with('python')
+            self.assertIn('documentation example', model.call_args_list[1].args[0])  # Not sent to a real model.
+        self.assertEqual(model.call_count, 4)
+        self.assertEqual(len(dz.workbench.list_files()), 1)
+        self.assertEqual(dz.workbench.read(dz.workbench.list_files()[0]), 'Final sample')
+        self.assertIn('3 bước bổ sung', dz.journal()[0]['body'])
+
+    def test_no_forced_followup_and_repeat_guard(self):
+        import time
+        with patch.object(dz, 'invoke', return_value='FOLLOWUP: repeat\nAnother draft') as model:
+            dz.develop('Already done', '', '', time.monotonic() + 60)
+            model.assert_not_called()
+            entry, _, draft = dz.develop('FOLLOWUP: repeat\nFirst', '', '', time.monotonic() + 60)
+            self.assertEqual(model.call_count, 1)
+            self.assertIn('lặp yêu cầu', entry)
+            self.assertEqual(draft, 'Another draft')
 
     def test_auto_paused_and_no_fallback(self):
         dz.DIAL.unlink()

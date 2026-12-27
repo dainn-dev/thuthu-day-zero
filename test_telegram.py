@@ -76,6 +76,29 @@ class TestBot(unittest.TestCase):
         self.fake.invoke.assert_not_called()
         self.fake.record.assert_not_called()
 
+    def test_workbench(self):
+        with patch.object(b.bench, 'ROOT', self.fake.DIAL.parent / 'workspace'):
+            self.assertIn('Đã lưu', b.reply('/write demo.txt nguyên mẫu', self.state))
+            self.assertEqual(b.reply('/read demo.txt', self.state), 'nguyên mẫu')
+            self.assertEqual(b.reply('/ls', self.state), 'demo.txt')
+            with self.assertRaises(RuntimeError):
+                b.reply('/read ../.router.json', self.state)
+            self.fake.invoke.return_value = '{"op":"read","name":"demo.txt"}'
+            self.assertIn('nguyên mẫu', b.reply('/toolchat đọc demo', self.state))
+            self.fake.invoke.return_value = '{"op":"bash","script":"echo demo"}'
+            with self.assertRaises(RuntimeError):
+                b.reply('/toolchat chạy bash', self.state)
+            b.process(self.api, self.state, update(sender=99, text='/write outsider.txt test'))
+            self.assertNotIn('outsider.txt', b.bench.list_files())
+            self.fake.DIAL.unlink()
+            self.assertIn('tạm dừng', b.reply('/write demo.txt hai', self.state))
+            self.assertEqual(b.bench.read('demo.txt'), 'nguyên mẫu')
+
+    def test_fixed_cli_call(self):
+        self.assertEqual(b.reply('/claude Xin chào', self.state), 'Chào bạn.')
+        self.fake.invoke.assert_called_once()
+        self.assertTrue(self.fake.invoke.call_args.kwargs['automatic'])
+
     def test_note(self):
         self.fake.text_literal.return_value = "'note'"
         b.process(self.api,self.state,update(text='/note kiểm tra thị trường'))
