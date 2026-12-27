@@ -1,0 +1,17 @@
+[Unit]
+Description=Thuthu private Telegram bridge
+ConditionPathExists=%h/.config/thuthu-telegram/config.json
+
+[Service]
+Type=simple
+WorkingDirectory=%h/thuthu-day-zero
+ExecStart=/usr/bin/python3 -I %h/thuthu-day-zero/telegram_bot.py serve
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=yes
+UMask=0077
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=default.target

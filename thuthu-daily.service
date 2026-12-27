@@ -1,0 +1,14 @@
+[Unit]
+Description=Thuthu private daily work session
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/thuthu-day-zero
+ExecStart=/usr/bin/python3 -I %h/thuthu-day-zero/dayzero.py scheduled-run
+TimeoutStartSec=240
+KillMode=control-group
+NoNewPrivileges=yes
+UMask=0077
+# Keep private diary output in PostgreSQL rather than duplicating it in journald.
+StandardOutput=null
+StandardError=journal

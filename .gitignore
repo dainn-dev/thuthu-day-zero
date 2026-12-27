@@ -1,0 +1,28 @@
+# Local credentials and machine-specific configuration
+.env
+.env.*
+.router.json
+config.json
+*.key
+*.pem
+*.p12
+*.token
+*.credentials
+
+# Device state, generated strategy code and staging directories
+live.enabled
+*.lock
+*.log
+*.sqlite*
+*.db*
+*.sql
+*.dump
+strategies/
+.*-check.*/
+.daily-test.*/
+
+# Python bytecode and environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/

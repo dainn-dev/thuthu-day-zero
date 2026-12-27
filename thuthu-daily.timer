@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule Thuthu at 08:00 Vietnam time
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Asia/Ho_Chi_Minh
+Persistent=true
+AccuracySec=1min
+Unit=thuthu-daily.service
+
+[Install]
+WantedBy=timers.target
